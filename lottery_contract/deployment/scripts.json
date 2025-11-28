@@ -1,0 +1,21 @@
+{
+  "devnet": {},
+  "testnet": {
+    "lottery.bc": {
+      "codeHash": "0xf11aece51dc1380070c35d1ae8e5df51da86023a37d505227e02d49baedc65c9",
+      "hashType": "data1",
+      "cellDeps": [
+        {
+          "cellDep": {
+            "outPoint": {
+              "txHash": "0xfc213ba18a98ea77ead11bc967d150271bccf12c2979a7c48d865af6fa268033",
+              "index": 0
+            },
+            "depType": "code"
+          }
+        }
+      ]
+    }
+  },
+  "mainnet": {}
+}

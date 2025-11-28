@@ -1,0 +1,12 @@
+{
+  "cell_recipes": [
+    {
+      "name": "lottery.bc",
+      "tx_hash": "0x36e591a3956261db4a1c077812b8d40e7725e4c93846f0443fcba0aa70b4b43f",
+      "index": 0,
+      "occupied_capacity": 3135500000000,
+      "data_hash": "0x75012b933b89eca47af1bcf42e4794af0bc005172427a49953441a7765905004"
+    }
+  ],
+  "dep_group_recipes": []
+}

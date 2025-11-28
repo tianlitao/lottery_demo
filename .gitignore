@@ -1,0 +1,42 @@
+# Dependencies
+lottery_contract/node_modules/
+app/node_modules/
+app/.next/
+lottery_contract/.pnpm-store/
+
+# Build outputs
+lottery_contract/dist/
+lottery_contract/build/
+
+# TypeScript
+lottery_contract/*.tsbuildinfo
+
+# Coverage
+lottery_contract/coverage/
+
+# Environment
+lottery_contract/.env
+lottery_contract/.env.local
+
+# Logs
+lottery_contract/logs
+lottery_contract/*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# OS
+lottery_contract/.DS_Store
+lottery_contract/Thumbs.db
+
+# IDE
+lottery_contract/.vscode/
+lottery_contract/.idea/
+lottery_contract/*.swp
+lottery_contract/*.swo
+
+# Temporary files
+lottery_contract/*.tmp
+lottery_contract/*.temp
