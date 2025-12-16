@@ -88,9 +88,9 @@ export default function SettleComponent() {
         // Check if target block exists
         let targetHeader;
         try {
-            targetHeader = await client.getHeaderByNumber(targetBlockNumber);
+          targetHeader = await client.getHeaderByNumber(targetBlockNumber);
         } catch {
-            continue;
+          continue;
         }
 
         if (!targetHeader) continue;
@@ -224,7 +224,7 @@ export default function SettleComponent() {
         code: anyE?.code,
         message: anyE?.message,
         data: anyE?.data,
-        originalError: anyE?.data?.originalError ?? anyE?.originalError,
+        originalError: (anyE?.data as { originalError?: unknown })?.originalError ?? (anyE as { originalError?: unknown })?.originalError,
       };
       console.error(anyE);
       setError(
@@ -240,54 +240,65 @@ export default function SettleComponent() {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-6 border rounded-lg shadow-sm bg-white dark:bg-zinc-900 w-full max-w-2xl">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Settle Bets</h2>
+    <div className="flex flex-col gap-6 p-8 w-full">
+      <div className="flex justify-between items-center border-b border-gray-800 pb-4">
+        <h2 className="text-3xl font-bold neon-text-magenta uppercase tracking-widest">Settle Bets</h2>
         <button
           onClick={scanBets}
           disabled={!signer || scanning}
-          className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 disabled:bg-gray-400 transition-colors"
+          className={`
+            px-6 py-2 rounded-full font-bold text-sm uppercase tracking-wider transition-all
+            ${scanning
+              ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
+              : 'bg-purple-600 text-white hover:bg-purple-500 hover:shadow-[0_0_15px_rgba(147,51,234,0.5)]'}
+          `}
         >
-          {scanning ? 'Scanning...' : 'Scan for Bets'}
+          {scanning ? 'Scanning...' : 'Scan Network'}
         </button>
       </div>
 
-      {status && <p className="text-sm text-gray-600 dark:text-gray-400">{status}</p>}
+      {status && <p className="text-sm text-cyan-400/80 font-mono animate-pulse">{status}</p>}
 
       {error && (
-        <div className="p-3 bg-red-100 border border-red-200 text-red-700 rounded text-sm break-all">
-          Error: {error}
+        <div className="p-4 bg-red-900/20 border border-red-500/50 text-red-200 rounded-lg text-sm break-all">
+          <span className="font-bold text-red-500">ERROR:</span> {error}
         </div>
       )}
 
       {txHash && (
-        <div className="p-3 bg-green-100 border border-green-200 text-green-700 rounded text-sm">
-          <p className="font-bold">Settled Successfully!</p>
-          <p className="break-all mt-1">Tx: {txHash}</p>
+        <div className="p-4 bg-green-900/20 border border-green-500/50 text-green-200 rounded-lg text-sm">
+          <p className="font-bold text-green-400 mb-1">SETTLEMENT SUCCESSFUL</p>
+          <p className="break-all font-mono text-xs opacity-80">{txHash}</p>
         </div>
       )}
 
-
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div>
-          <h3 className="font-semibold mb-2">My Winning Bets</h3>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="flex flex-col gap-4">
+          <h3 className="font-semibold text-gray-300 uppercase text-xs tracking-wider flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_10px_#22c55e]"></span>
+            My Winning Bets
+          </h3>
           {myWinningBets.length === 0 ? (
-            <p className="text-gray-500 italic">No winning bets found.</p>
+            <div className="p-8 border border-dashed border-gray-800 rounded-xl text-center text-gray-600 italic text-sm">
+              No winning bets found yet.
+            </div>
           ) : (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
               {myWinningBets.map((bet, idx) => (
-                <div key={idx} className="p-3 border rounded flex justify-between items-center bg-green-50 dark:bg-green-900/20">
+                <div key={idx} className="p-4 border border-green-500/30 bg-green-900/10 rounded-xl flex justify-between items-center hover:bg-green-900/20 transition-colors group">
                   <div>
-                    <div className="text-xs text-gray-500">Block: {bet.blockNumber.toString()}</div>
-                    <div className="font-medium">Win: Small/Big</div>
+                    <div className="text-xs text-green-400/70 font-mono mb-1">Block #{bet.blockNumber.toString()}</div>
+                    <div className="font-bold text-white">
+                      {bet.betDirection === 0 ? 'SMALL' : 'BIG'}
+                      <span className="text-green-400 ml-2">WIN</span>
+                    </div>
                   </div>
                   <button
                     onClick={() => handleSettle(bet)}
                     disabled={loading || loserBets.length === 0}
-                    className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 disabled:bg-gray-400"
+                    className="px-4 py-2 bg-green-600 text-white text-xs font-bold uppercase rounded hover:bg-green-500 disabled:bg-gray-700 disabled:text-gray-500 transition-all shadow-[0_0_10px_rgba(22,163,74,0.3)] hover:shadow-[0_0_15px_rgba(22,163,74,0.5)]"
                   >
-                    Settle
+                    Collect
                   </button>
                 </div>
               ))}
@@ -295,16 +306,23 @@ export default function SettleComponent() {
           )}
         </div>
 
-        <div>
-          <h3 className="font-semibold mb-2">Available Loser Bets</h3>
+        <div className="flex flex-col gap-4">
+          <h3 className="font-semibold text-gray-300 uppercase text-xs tracking-wider flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_10px_#ef4444]"></span>
+            Available Loser Bets
+          </h3>
           {loserBets.length === 0 ? (
-            <p className="text-gray-500 italic">No loser bets found.</p>
+            <div className="p-8 border border-dashed border-gray-800 rounded-xl text-center text-gray-600 italic text-sm">
+              No loser bets found yet.
+            </div>
           ) : (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
               {loserBets.map((bet, idx) => (
-                <div key={idx} className="p-3 border rounded bg-red-50 dark:bg-red-900/20">
-                  <div className="text-xs text-gray-500">Block: {bet.blockNumber.toString()}</div>
-                  <div className="font-medium">Result: Loss</div>
+                <div key={idx} className="p-4 border border-red-500/30 bg-red-900/10 rounded-xl hover:bg-red-900/20 transition-colors">
+                  <div className="text-xs text-red-400/70 font-mono mb-1">Block #{bet.blockNumber.toString()}</div>
+                  <div className="font-bold text-gray-400">
+                    Result: <span className="text-red-500">LOSS</span>
+                  </div>
                 </div>
               ))}
             </div>

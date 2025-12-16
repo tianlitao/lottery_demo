@@ -73,60 +73,75 @@ export default function BetComponent() {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-6 border rounded-lg shadow-sm bg-white dark:bg-zinc-900 w-full max-w-md">
-      <h2 className="text-2xl font-bold">Place Your Bet</h2>
+    <div className="flex flex-col gap-6 p-8 w-full">
+      <h2 className="text-3xl font-bold text-center neon-text-cyan uppercase tracking-widest">Place Your Bet</h2>
 
-      <div className="flex flex-col gap-2">
-        <label className="font-semibold">Bet Direction</label>
-        <div className="flex gap-4">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="radio"
-              name="bet"
-              value={0}
-              checked={betDirection === 0}
-              onChange={() => setBetDirection(0)}
-              className="w-4 h-4"
-            />
-            <span>Small (0-7)</span>
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="radio"
-              name="bet"
-              value={1}
-              checked={betDirection === 1}
-              onChange={() => setBetDirection(1)}
-              className="w-4 h-4"
-            />
-            <span>Big (8-15)</span>
-          </label>
+      <div className="flex flex-col gap-4">
+        <label className="font-semibold text-gray-300 uppercase text-sm tracking-wider">Select Outcome</label>
+        <div className="grid grid-cols-2 gap-6">
+          <button
+            onClick={() => setBetDirection(0)}
+            className={`
+              relative p-6 rounded-xl border-2 transition-all duration-300 flex flex-col items-center gap-2 group overflow-hidden
+              ${betDirection === 0
+                ? 'border-cyan-400 bg-cyan-900/20 shadow-[0_0_20px_rgba(34,211,238,0.3)]'
+                : 'border-gray-700 hover:border-cyan-400/50 hover:bg-white/5'}
+            `}
+          >
+            <div className={`text-4xl font-bold ${betDirection === 0 ? 'text-cyan-400' : 'text-gray-500 group-hover:text-cyan-400/70'}`}>SMALL</div>
+            <div className="text-sm text-gray-400 font-mono">0 - 7</div>
+            {betDirection === 0 && <div className="absolute inset-0 bg-cyan-400/5 animate-pulse"></div>}
+          </button>
+
+          <button
+            onClick={() => setBetDirection(1)}
+            className={`
+              relative p-6 rounded-xl border-2 transition-all duration-300 flex flex-col items-center gap-2 group overflow-hidden
+              ${betDirection === 1
+                ? 'border-fuchsia-500 bg-fuchsia-900/20 shadow-[0_0_20px_rgba(217,70,239,0.3)]'
+                : 'border-gray-700 hover:border-fuchsia-500/50 hover:bg-white/5'}
+            `}
+          >
+            <div className={`text-4xl font-bold ${betDirection === 1 ? 'text-fuchsia-500' : 'text-gray-500 group-hover:text-fuchsia-500/70'}`}>BIG</div>
+            <div className="text-sm text-gray-400 font-mono">8 - 15</div>
+            {betDirection === 1 && <div className="absolute inset-0 bg-fuchsia-500/5 animate-pulse"></div>}
+          </button>
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <span className="font-semibold">Amount</span>
-        <span className="font-mono text-lg">{BET_CAPACITY.toString()} Shannons (1000 CKB)</span>
+      <div className="flex flex-col gap-2 bg-black/30 p-4 rounded-lg border border-gray-800">
+        <span className="font-semibold text-gray-400 text-xs uppercase tracking-wider">Bet Amount</span>
+        <span className="font-mono text-2xl text-white tracking-tight">1,000 <span className="text-cyan-400">CKB</span></span>
       </div>
 
       <button
         onClick={handleBet}
         disabled={!signer || loading}
-        className="px-4 py-2 bg-cyan-600 text-white rounded hover:bg-cyan-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+        className={`
+          w-full py-4 rounded-xl font-bold text-lg uppercase tracking-widest transition-all duration-300
+          ${!signer || loading
+            ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
+            : 'bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white shadow-[0_0_20px_rgba(6,182,212,0.5)] hover:shadow-[0_0_30px_rgba(6,182,212,0.7)] hover:scale-[1.02] active:scale-[0.98]'}
+        `}
       >
-        {loading ? 'Placing Bet...' : 'Place Bet'}
+        {loading ? (
+          <span className="flex items-center justify-center gap-2">
+            <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            Processing...
+          </span>
+        ) : 'Place Bet'}
       </button>
 
       {error && (
-        <div className="p-3 bg-red-100 border border-red-200 text-red-700 rounded text-sm break-all">
-          Error: {error}
+        <div className="p-4 bg-red-900/20 border border-red-500/50 text-red-200 rounded-lg text-sm break-all animate-pulse">
+          <span className="font-bold text-red-500">ERROR:</span> {error}
         </div>
       )}
 
       {txHash && (
-        <div className="p-3 bg-green-100 border border-green-200 text-green-700 rounded text-sm">
-          <p className="font-bold">Bet Placed Successfully!</p>
-          <p className="break-all mt-1">Tx: {txHash}</p>
+        <div className="p-4 bg-green-900/20 border border-green-500/50 text-green-200 rounded-lg text-sm">
+          <p className="font-bold text-green-400 mb-1">BET PLACED SUCCESSFULLY</p>
+          <p className="break-all font-mono text-xs opacity-80">{txHash}</p>
         </div>
       )}
     </div>
